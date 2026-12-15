@@ -42,14 +42,17 @@ class Ble(private val ctx: Context) {
         val cb = object : ScanCallback() {
             override fun onScanResult(t: Int, r: ScanResult) {
                 val a = r.device.address
-                if (found.value.none { it.addr == a })
-                    found.value = found.value + Found(r.scanRecord?.deviceName ?: r.device.name ?: "(이름 없음)", a)
+                if (found.value.none { it.addr == a }) {
+                    val n = r.scanRecord?.deviceName ?: r.device.name ?: "(이름 없음)"
+                    found.value = (found.value + Found(n, a)).sortedBy {
+                        if (it.name.startsWith("SD1000")) 0 else if (it.name != "(이름 없음)") 1 else 2
+                    }
+                }
             }
         }
         val set = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
         sc.startScan(null, set, cb)
-        h.postDelayed({ sc.stopScan(cb) }, 15000)        sc.startScan(cb)
-        h.postDelayed({ sc.stopScan(cb) }, 8000)
+        h.postDelayed({ sc.stopScan(cb) }, 15000)
     }
 
     fun connect(addr: String) {
@@ -116,7 +119,7 @@ class Ble(private val ctx: Context) {
 
     private fun rx(v: ByteArray?) {
         if (v == null) return
-        h.post { buf.write(v); h.removeCallbacks(done); h.postDelayed(done, 80) }  // 80ms 조용하면 응답 끝
+        h.post { buf.write(v); h.removeCallbacks(done); h.postDelayed(done, 80) }
     }
 
     private suspend fun send(b: ByteArray) {
