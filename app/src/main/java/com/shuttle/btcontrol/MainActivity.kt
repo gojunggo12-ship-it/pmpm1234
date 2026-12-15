@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun Btn(t: String, c: Color, m: Modifier = Modifier, en: Boolean = true, onClick: () -> Unit) =
     Button(onClick = onClick, modifier = m.height(52.dp), enabled = en, shape = RoundedCornerShape(10.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = c, disabledContainerColor = GREY)) {
+                colors = ButtonDefaults.buttonColors(containerColor = c, contentColor = Color.White, disabledContainerColor = GREY, disabledContentColor = DIM)) {
         Text(t, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2)
     }
 
