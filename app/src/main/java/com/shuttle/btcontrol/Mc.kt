@@ -33,10 +33,11 @@ object Addr {
     )
 }
 
-// MC 프로토콜 QnA 호환 3C 프레임(ASCII, 형식4: 끝에 CR LF) - 실제 통신으로 검증 필요
+// MC 프로토콜 QnA 호환 3C 프레임(ASCII, 형식4: 끝에 CR LF)
 object Mc {
+    // F9 + 국번(2) + 네트워크(00) + PC(FF) + 요구상대I/O(03FF) + 요구상대국번(00)
     fun body(cmd: String, sub: String, d: Dev, pts: Int, data: String = ""): String =
-        "F9" + "%02X".format(Cfg.station) + "00" + "FF" + "03FF" + "00" + "00" +
+        "F9" + "%02X".format(Cfg.station) + "00" + "FF" + "03FF" + "00" +
             cmd + sub + d.ascii() + "%04X".format(pts) + data
 
     fun frame(body: String): ByteArray {
