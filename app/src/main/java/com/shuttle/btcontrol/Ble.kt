@@ -46,7 +46,9 @@ class Ble(private val ctx: Context) {
                     found.value = found.value + Found(r.scanRecord?.deviceName ?: r.device.name ?: "(이름 없음)", a)
             }
         }
-        sc.startScan(cb)
+        val set = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
+        sc.startScan(null, set, cb)
+        h.postDelayed({ sc.stopScan(cb) }, 15000)        sc.startScan(cb)
         h.postDelayed({ sc.stopScan(cb) }, 8000)
     }
 
