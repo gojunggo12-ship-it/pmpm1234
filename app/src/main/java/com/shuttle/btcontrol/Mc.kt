@@ -10,6 +10,7 @@ data class Dev(val code: String, val no: Int) {
 object Cfg {
     var station = 0          // 앱 화면에서 변경 (0~31)
     var sumCheck = false     // QJ71C24N 스위치 설정의 합계 체크와 일치시킬 것
+    var crlf = true          // MC 프로토콜 형식4는 true, 형식1은 false
 }
 
 // TODO: 최종 PLC 디바이스 주소 확정 후 이 파일의 Addr만 수정 (현재 값은 임시)
@@ -32,7 +33,7 @@ object Addr {
     )
 }
 
-// MC 프로토콜 QnA 호환 3C 프레임(형식1, ASCII) 초안 - 내일 실제 통신으로 검증 필요
+// MC 프로토콜 QnA 호환 3C 프레임(ASCII, 형식4: 끝에 CR LF) - 실제 통신으로 검증 필요
 object Mc {
     fun body(cmd: String, sub: String, d: Dev, pts: Int, data: String = ""): String =
         "F9" + "%02X".format(Cfg.station) + "00" + "FF" + "03FF" + "00" + "00" +
@@ -40,7 +41,7 @@ object Mc {
 
     fun frame(body: String): ByteArray {
         val sum = if (Cfg.sumCheck) "%02X".format(body.sumOf { it.code } and 0xFF) else ""
-        return ("\u0005" + body + sum).toByteArray(Charsets.ISO_8859_1)
+        return ("\u0005" + body + sum + (if (Cfg.crlf) "\r\n" else "")).toByteArray(Charsets.ISO_8859_1)
     }
 
     /** 응답에서 ETX 앞부분(헤더+데이터)을 돌려줌. NAK이면 예외 */
