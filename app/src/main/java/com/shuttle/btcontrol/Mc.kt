@@ -33,11 +33,11 @@ object Addr {
     )
 }
 
-// MC 프로토콜 QnA 호환 3C 프레임(ASCII, 형식4: 끝에 CR LF)
+// MC 프로토콜 QnA 호환 4C 프레임(ASCII, 형식4: 끝에 CR LF) - 실제 PLC 통신으로 확인됨
 object Mc {
-    // F9 + 국번(2) + 네트워크(00) + PC(FF) + 요구상대I/O(03FF) + 요구상대국번(00)
+    // F8 + 국번(2) + 네트워크(00) + PC(FF) + 요구상대I/O(03FF) + 요구상대국번(00) + 자국번(00)
     fun body(cmd: String, sub: String, d: Dev, pts: Int, data: String = ""): String =
-        "F9" + "%02X".format(Cfg.station) + "00" + "FF" + "03FF" + "00" +
+        "F8" + "%02X".format(Cfg.station) + "00" + "FF" + "03FF" + "00" + "00" +
             cmd + sub + d.ascii() + "%04X".format(pts) + data
 
     fun frame(body: String): ByteArray {
